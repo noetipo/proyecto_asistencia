@@ -1,0 +1,22 @@
+# ============================================================
+# SISTEMA DE RECONOCIMIENTO FACIAL - DEPENDENCIAS
+# ============================================================
+# Instalar con:
+#   pip install -r requirements.txt
+#
+# Nota: opencv-contrib-python incluye el módulo face (LBPH).
+# NO instalar opencv-python y opencv-contrib-python juntos.
+
+# --- Visión por computadora ---
+opencv-contrib-python>=4.8.0   # OpenCV con módulos extra (LBPH, etc.)
+numpy>=1.24.0                  # Operaciones matriciales
+
+# --- Framework web ---
+fastapi>=0.104.0               # API REST moderna y rápida
+uvicorn[standard]>=0.24.0      # Servidor ASGI
+
+# --- Soporte de formularios ---
+python-multipart>=0.0.6        # Multipart/form-data (subida de archivos)
+
+# --- Procesamiento de imágenes PIL ---
+pillow>=10.0.0                 # Manipulación adicional de imágenes
