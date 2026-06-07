@@ -43,6 +43,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from reconocer import ReconocedorFacial
+from gestor_modelos import GestorModelos, TIPOS_VALIDOS as MODELOS_TIPOS_VALIDOS
 
 # ============================================================
 # CONFIGURACIÓN
@@ -84,6 +85,7 @@ estado = {
     "camara"        : None,
     "detector"      : None,   # Haar Cascade compartido
     "modelo_ok"     : False,
+    "modelo_tipo"   : "lbph", # lbph | fisherfaces | facerecognition
     "error_modelo"  : "",
     "inicio"        : datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     # --- Registro ---
@@ -100,6 +102,7 @@ estado = {
         "completado"  : False,
         "error"       : "",
         "timestamp"   : "",
+        "tipo"        : "",
     },
 }
 
@@ -131,15 +134,26 @@ def _inicializar_detector():
     log.info("Detector Haar Cascade listo.")
 
 
-def _inicializar_reconocedor():
+def _inicializar_reconocedor(tipo: str = None):
+    """Carga el reconocedor para el tipo indicado (lbph|fisherfaces) o el activo."""
+    tipo = (tipo or estado.get("modelo_tipo", "lbph")).strip().lower()
+    estado["modelo_tipo"] = tipo
     try:
-        estado["reconocedor"] = ReconocedorFacial()
+        rec = GestorModelos.crear_reconocedor(tipo)
+        estado["reconocedor"] = rec
         estado["modelo_ok"]   = True
-        log.info("Reconocedor facial cargado.")
+        log.info(f"Reconocedor {tipo} cargado.")
     except FileNotFoundError as e:
-        estado["modelo_ok"]    = False
-        estado["error_modelo"] = str(e)
-        log.warning(f"Modelo no encontrado: {e}")
+        # Intentar fallback al modelo original (modelos/modelo_rostros.yml)
+        try:
+            estado["reconocedor"] = ReconocedorFacial()
+            estado["modelo_ok"]   = True
+            estado["modelo_tipo"] = "lbph"
+            log.info("Reconocedor original cargado (fallback).")
+        except Exception:
+            estado["modelo_ok"]    = False
+            estado["error_modelo"] = str(e)
+            log.warning(f"Modelo no encontrado: {e}")
     except Exception as e:
         estado["modelo_ok"]    = False
         estado["error_modelo"] = str(e)
@@ -278,6 +292,10 @@ async def _stream_video():
                 frame = _anotar_modo_registro(frame)
             elif estado["modelo_ok"] and estado["reconocedor"]:
                 frame, _ = estado["reconocedor"].procesar_frame(frame)
+                nombre_modelo = estado.get("modelo_tipo", "lbph").upper()
+                cv2.rectangle(frame, (0, 0), (200, 22), (20, 20, 60), -1)
+                cv2.putText(frame, f"Modelo: {nombre_modelo}",
+                    (6, 15), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (100, 220, 255), 1)
             else:
                 cv2.putText(frame,
                     "Sin modelo - Registra personas y entrena",
@@ -357,11 +375,41 @@ async def obtener_estado():
     return JSONResponse({
         "servidor_activo" : True,
         "modelo_cargado"  : estado["modelo_ok"],
+        "modelo_tipo"     : estado.get("modelo_tipo", "lbph"),
         "camara_activa"   : cam_ok,
         "personas_modelo" : personas,
         "inicio_servidor" : estado["inicio"],
         "error_modelo"    : estado.get("error_modelo", ""),
         "timestamp"       : datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+
+
+@app.get("/api/modelos")
+async def listar_modelos():
+    """Retorna el estado (entrenado o no) de los 3 modelos."""
+    modelos_info = []
+    for tipo in ("lbph", "fisherfaces", "facerecognition"):
+        entrenado = GestorModelos.modelo_entrenado(tipo)
+        modelos_info.append({
+            "tipo"     : tipo,
+            "nombre"   : GestorModelos.nombre_display(tipo),
+            "entrenado": entrenado,
+            "activo"   : tipo == estado.get("modelo_tipo", "lbph") and estado["modelo_ok"],
+        })
+    return JSONResponse({"modelos": modelos_info})
+
+
+@app.post("/api/modelo-activo")
+async def cambiar_modelo_activo(body: dict):
+    """Cambia el modelo de reconocimiento activo (lbph | fisherfaces)."""
+    tipo = body.get("tipo", "lbph").strip().lower()
+    if not GestorModelos.modelo_entrenado(tipo):
+        raise HTTPException(400, f"El modelo '{tipo}' no está entrenado todavía.")
+    _inicializar_reconocedor(tipo)
+    return JSONResponse({
+        "ok"   : True,
+        "tipo" : estado["modelo_tipo"],
+        "nombre": GestorModelos.nombre_display(estado["modelo_tipo"]),
     })
 
 
@@ -553,15 +601,15 @@ async def cancelar_registro():
 # RUTAS: ENTRENAMIENTO DESDE NAVEGADOR
 # ============================================================
 
-def _ejecutar_entrenamiento():
+def _ejecutar_entrenamiento(tipo: str = "lbph"):
     """Corre el entrenamiento en un hilo separado para no bloquear el servidor."""
-    import entrenar
     ent = estado["entrenamiento"]
-    ent.update({"en_progreso": True, "completado": False, "error": ""})
+    ent.update({"en_progreso": True, "completado": False, "error": "", "tipo": tipo})
 
     try:
-        log.info("Entrenamiento iniciado desde navegador.")
-        exito = entrenar.entrenar_modelo()
+        log.info(f"Entrenamiento {tipo} iniciado desde navegador.")
+        entrenador = GestorModelos.crear_entrenador(tipo)
+        exito = entrenador.entrenar()
         if exito:
             ent.update({
                 "en_progreso": False,
@@ -569,9 +617,10 @@ def _ejecutar_entrenamiento():
                 "error"      : "",
                 "timestamp"  : datetime.now().strftime("%H:%M:%S"),
             })
-            log.info("Entrenamiento completado. Recargando modelo...")
-            # Recargar el reconocedor con el nuevo modelo
-            _inicializar_reconocedor()
+            log.info(f"Entrenamiento {tipo} completado. Recargando modelo...")
+            # Recargar reconocedor si el tipo entrenado es compatible con el servidor web
+            if tipo in ("lbph", "fisherfaces"):
+                _inicializar_reconocedor(tipo)
         else:
             ent.update({
                 "en_progreso": False,
@@ -579,7 +628,7 @@ def _ejecutar_entrenamiento():
                 "error"      : "El entrenamiento falló. Verifica que haya fotos registradas.",
             })
     except Exception as e:
-        log.error(f"Error en entrenamiento: {e}")
+        log.error(f"Error en entrenamiento {tipo}: {e}")
         ent.update({
             "en_progreso": False,
             "completado" : False,
@@ -587,11 +636,19 @@ def _ejecutar_entrenamiento():
         })
 
 
+class EntrenarBody(BaseModel):
+    modelo: str = "lbph"
+
+
 @app.post("/api/entrenar")
-async def lanzar_entrenamiento():
+async def lanzar_entrenamiento(body: EntrenarBody = EntrenarBody()):
     """Inicia el entrenamiento del modelo en un hilo de fondo."""
     if estado["entrenamiento"]["en_progreso"]:
         raise HTTPException(409, "El entrenamiento ya está en curso.")
+
+    tipo = body.modelo.strip().lower()
+    if tipo not in MODELOS_TIPOS_VALIDOS:
+        raise HTTPException(400, f"Modelo '{tipo}' no válido. Use: lbph, fisherfaces, facerecognition")
 
     # Verificar que hay datos para entrenar
     carpeta_datos = Path(CARPETA_DATOS)
@@ -603,13 +660,21 @@ async def lanzar_entrenamiento():
     if not personas:
         raise HTTPException(400, "No hay fotos de entrenamiento. Registra al menos una persona.")
 
-    hilo = threading.Thread(target=_ejecutar_entrenamiento, daemon=True)
+    # FisherFaces necesita mínimo 2 personas
+    if tipo == "fisherfaces" and len(personas) < 2:
+        raise HTTPException(400,
+            "FisherFaces necesita mínimo 2 personas registradas. "
+            f"Solo hay {len(personas)}.")
+
+    hilo = threading.Thread(target=_ejecutar_entrenamiento, args=(tipo,), daemon=True)
     hilo.start()
-    log.info("Hilo de entrenamiento lanzado.")
+    log.info(f"Hilo de entrenamiento {tipo} lanzado.")
 
     return JSONResponse({
-        "ok": True,
-        "mensaje": "Entrenamiento iniciado en segundo plano.",
+        "ok"    : True,
+        "modelo": tipo,
+        "nombre": GestorModelos.nombre_display(tipo),
+        "mensaje": f"Entrenamiento {GestorModelos.nombre_display(tipo)} iniciado en segundo plano.",
         "personas_a_entrenar": [d.name for d in personas],
     })
 

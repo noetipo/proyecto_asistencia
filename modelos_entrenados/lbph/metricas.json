@@ -1,0 +1,19 @@
+{
+  "modelo": "lbph",
+  "fecha_entrenamiento": "2026-06-06T20:09:49.118355",
+  "tiempo_total": 0.02,
+  "total_imagenes": 120,
+  "personas": [
+    "Nena",
+    "Noe"
+  ],
+  "parametros": {
+    "radius": 1,
+    "neighbors": 8,
+    "grid_x": 8,
+    "grid_y": 8,
+    "threshold": 70.0
+  },
+  "fps_estimado": 45,
+  "precision_estimada": "70-80%"
+}

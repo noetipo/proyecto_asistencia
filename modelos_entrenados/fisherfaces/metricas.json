@@ -1,0 +1,16 @@
+{
+  "modelo": "fisherfaces",
+  "fecha_entrenamiento": "2026-06-06T20:10:05.963685",
+  "tiempo_total": 0.03,
+  "total_imagenes": 120,
+  "personas": [
+    "Nena",
+    "Noe"
+  ],
+  "parametros": {
+    "preprocesamiento": "equalizeHist + CLAHE",
+    "algoritmo": "LDA"
+  },
+  "fps_estimado": 38,
+  "precision_estimada": "85-90%"
+}

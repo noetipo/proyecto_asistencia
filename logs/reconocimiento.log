@@ -195,3 +195,109 @@ Ejecuta primero: python entrenar.py
 2026-06-06 18:07:11,044 [INFO] ReconocedorFacial listo | Personas: 1 | Umbral: 80.0
 2026-06-06 18:07:11,044 [INFO] Reconocedor facial cargado.
 2026-06-06 18:07:11,077 [INFO] Nueva detección: Noe (26.0%)
+2026-06-06 19:47:33,421 [INFO] Deteniendo servidor...
+2026-06-06 19:47:34,576 [INFO] Iniciando servidor...
+2026-06-06 19:47:34,584 [INFO] Detector Haar Cascade listo.
+2026-06-06 19:47:34,639 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:47:34,639 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:47:36,280 [INFO] Cámara lista.
+2026-06-06 19:47:50,637 [INFO] Deteniendo servidor...
+2026-06-06 19:50:04,071 [INFO] Iniciando servidor...
+2026-06-06 19:50:04,080 [INFO] Detector Haar Cascade listo.
+2026-06-06 19:50:04,134 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:50:04,134 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:50:05,786 [INFO] Cámara lista.
+2026-06-06 19:50:50,545 [INFO] Persona eliminada: Noe
+2026-06-06 19:51:39,132 [INFO] Registro iniciado: Noe (objetivo: 60 fotos)
+2026-06-06 19:52:25,986 [INFO] Registro completado: Noe (60 fotos)
+2026-06-06 19:55:39,668 [INFO] Iniciando servidor...
+2026-06-06 19:55:39,677 [INFO] Detector Haar Cascade listo.
+2026-06-06 19:55:39,733 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:55:39,733 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:55:40,333 [INFO] Cámara lista.
+2026-06-06 19:56:33,771 [INFO] Iniciando servidor...
+2026-06-06 19:56:33,780 [INFO] Detector Haar Cascade listo.
+2026-06-06 19:56:33,838 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:56:33,838 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:56:34,609 [INFO] Cámara lista.
+2026-06-06 19:56:36,435 [INFO] Entrenamiento lbph iniciado desde navegador.
+2026-06-06 19:56:36,435 [INFO] Hilo de entrenamiento lbph lanzado.
+2026-06-06 19:56:36,545 [INFO] Entrenamiento lbph completado. Recargando modelo...
+2026-06-06 19:56:36,643 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:56:36,643 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:57:05,580 [INFO] Deteniendo servidor...
+2026-06-06 19:57:08,791 [INFO] Entrenamiento lbph iniciado desde navegador.
+2026-06-06 19:57:08,791 [INFO] Hilo de entrenamiento lbph lanzado.
+2026-06-06 19:57:08,902 [INFO] Entrenamiento lbph completado. Recargando modelo...
+2026-06-06 19:57:08,959 [INFO] Modelo LBPH listo | Personas: ['Noe']
+2026-06-06 19:57:08,960 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:58:06,203 [INFO] Registro iniciado: Nena (objetivo: 60 fotos)
+2026-06-06 19:58:55,636 [INFO] Registro completado: Nena (60 fotos)
+2026-06-06 19:59:06,491 [INFO] Entrenamiento lbph iniciado desde navegador.
+2026-06-06 19:59:06,491 [INFO] Hilo de entrenamiento lbph lanzado.
+2026-06-06 19:59:06,686 [INFO] Entrenamiento lbph completado. Recargando modelo...
+2026-06-06 19:59:06,794 [INFO] Modelo LBPH listo | Personas: ['Nena', 'Noe']
+2026-06-06 19:59:06,794 [INFO] Reconocedor lbph cargado.
+2026-06-06 19:59:17,560 [INFO] Entrenamiento fisherfaces iniciado desde navegador.
+2026-06-06 19:59:17,561 [INFO] Hilo de entrenamiento fisherfaces lanzado.
+2026-06-06 19:59:17,643 [INFO] Entrenamiento fisherfaces completado. Recargando modelo...
+2026-06-06 19:59:17,656 [INFO] Modelo FisherFaces listo | Personas: ['Nena', 'Noe']
+2026-06-06 19:59:17,656 [INFO] Reconocedor fisherfaces cargado.
+2026-06-06 19:59:26,610 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 19:59:26,610 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 19:59:26,611 [ERROR] Error en entrenamiento facerecognition: La librería 'face_recognition' no está instalada.
+Instala con: pip install face-recognition
+(Requiere dlib, puede tardar 10-15 minutos en compilar)
+2026-06-06 20:01:03,266 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:01:03,266 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:01:03,268 [ERROR] Error en entrenamiento facerecognition: La librería 'face_recognition' no está instalada.
+Instala con: pip install face-recognition
+(Requiere dlib, puede tardar 10-15 minutos en compilar)
+2026-06-06 20:04:24,792 [INFO] Deteniendo servidor...
+2026-06-06 20:04:26,016 [INFO] Iniciando servidor...
+2026-06-06 20:04:26,024 [INFO] Detector Haar Cascade listo.
+2026-06-06 20:04:26,131 [INFO] Modelo LBPH listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:04:26,131 [INFO] Reconocedor lbph cargado.
+2026-06-06 20:04:26,763 [INFO] Cámara lista.
+2026-06-06 20:04:28,706 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:04:28,706 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:04:30,059 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:05:06,665 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:05:06,665 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:05:07,557 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:05:43,394 [INFO] Entrenamiento fisherfaces iniciado desde navegador.
+2026-06-06 20:05:43,395 [INFO] Hilo de entrenamiento fisherfaces lanzado.
+2026-06-06 20:05:43,465 [INFO] Entrenamiento fisherfaces completado. Recargando modelo...
+2026-06-06 20:05:43,476 [INFO] Modelo FisherFaces listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:05:43,476 [INFO] Reconocedor fisherfaces cargado.
+2026-06-06 20:08:18,180 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:08:18,180 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:08:19,070 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:08:55,555 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:08:55,555 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:08:56,461 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:09:48,938 [INFO] Entrenamiento lbph iniciado desde navegador.
+2026-06-06 20:09:48,939 [INFO] Hilo de entrenamiento lbph lanzado.
+2026-06-06 20:09:49,118 [INFO] Entrenamiento lbph completado. Recargando modelo...
+2026-06-06 20:09:49,223 [INFO] Modelo LBPH listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:09:49,223 [INFO] Reconocedor lbph cargado.
+2026-06-06 20:10:05,881 [INFO] Entrenamiento fisherfaces iniciado desde navegador.
+2026-06-06 20:10:05,881 [INFO] Hilo de entrenamiento fisherfaces lanzado.
+2026-06-06 20:10:05,964 [INFO] Entrenamiento fisherfaces completado. Recargando modelo...
+2026-06-06 20:10:05,975 [INFO] Modelo FisherFaces listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:10:05,976 [INFO] Reconocedor fisherfaces cargado.
+2026-06-06 20:10:26,138 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:10:26,138 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:10:27,021 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:11:47,869 [INFO] Deteniendo servidor...
+2026-06-06 20:11:49,045 [INFO] Iniciando servidor...
+2026-06-06 20:11:49,054 [INFO] Detector Haar Cascade listo.
+2026-06-06 20:11:49,155 [INFO] Modelo LBPH listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:11:49,155 [INFO] Reconocedor lbph cargado.
+2026-06-06 20:11:49,774 [INFO] Cámara lista.
+2026-06-06 20:11:52,247 [INFO] Face Recognition listo | Personas: ['Nena', 'Noe']
+2026-06-06 20:11:52,247 [INFO] Reconocedor facerecognition cargado.
+2026-06-06 20:12:33,589 [INFO] Entrenamiento facerecognition iniciado desde navegador.
+2026-06-06 20:12:33,590 [INFO] Hilo de entrenamiento facerecognition lanzado.
+2026-06-06 20:12:34,495 [INFO] Entrenamiento facerecognition completado. Recargando modelo...
+2026-06-06 20:17:15,208 [INFO] Deteniendo servidor...

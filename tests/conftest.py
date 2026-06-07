@@ -174,3 +174,79 @@ async def cliente_api(tmp_project: Path, modelo_entrenado):
 def cliente_api_sin_modelo(tmp_project: Path):
     """Cliente API sin modelo entrenado (para probar manejo de errores)."""
     return tmp_project  # Solo provee el directorio; el cliente se crea en el test
+
+
+# ============================================================
+# FIXTURES NUEVOS: módulos lbph / fisherfaces / facerecognition
+# ============================================================
+
+@pytest.fixture
+def modelo_lbph_entrenado(datos_entrenamiento, tmp_project):
+    """
+    Entrena EntrenadorLBPH con datos sintéticos y guarda en
+    modelos_entrenados/lbph/. Retorna la carpeta de salida.
+    """
+    from modelos.lbph.entrenador import EntrenadorLBPH
+    carpeta_salida = tmp_project / "modelos_entrenados" / "lbph"
+    ent = EntrenadorLBPH(
+        carpeta_datos=str(tmp_project / "datos_rostros"),
+        carpeta_salida=str(carpeta_salida),
+    )
+    ent.entrenar()
+    return carpeta_salida
+
+
+@pytest.fixture
+def modelo_fisherfaces_entrenado(datos_entrenamiento, tmp_project):
+    """
+    Entrena EntrenadorFisherFaces con 2 personas sintéticas y guarda en
+    modelos_entrenados/fisherfaces/. Retorna la carpeta de salida.
+    """
+    from modelos.fisherfaces.entrenador import EntrenadorFisherFaces
+    carpeta_salida = tmp_project / "modelos_entrenados" / "fisherfaces"
+    ent = EntrenadorFisherFaces(
+        carpeta_datos=str(tmp_project / "datos_rostros"),
+        carpeta_salida=str(carpeta_salida),
+    )
+    ent.entrenar()
+    return carpeta_salida
+
+
+@pytest.fixture
+def encodings_facerecognition(datos_entrenamiento, tmp_project):
+    """
+    Crea encodings sintéticos (sin instalar face_recognition) para probar
+    el reconocedor y validador. Retorna la carpeta modelos_entrenados/facerecognition/.
+    """
+    import numpy as np
+
+    _, personas, _ = datos_entrenamiento
+    label_map = {i: nombre for i, nombre in enumerate(personas)}
+    encodings, etiquetas = [], []
+
+    rng = np.random.default_rng(42)
+    for label_id, _ in enumerate(personas):
+        for _ in range(5):
+            enc = rng.random(128).astype(np.float64)
+            encodings.append(enc)
+            etiquetas.append(label_id)
+
+    carpeta = tmp_project / "modelos_entrenados" / "facerecognition"
+    carpeta.mkdir(parents=True, exist_ok=True)
+
+    datos = {"encodings": encodings, "etiquetas": etiquetas, "label_map": label_map}
+    with open(str(carpeta / "encodings.pkl"), "wb") as f:
+        pickle.dump(datos, f)
+    with open(str(carpeta / "label_map.pkl"), "wb") as f:
+        pickle.dump(label_map, f)
+
+    metricas = {
+        "modelo": "facerecognition",
+        "fps_estimado": 28,
+        "tiempo_total": 90.0,
+    }
+    import json
+    with open(str(carpeta / "metricas.json"), "w") as f:
+        json.dump(metricas, f)
+
+    return carpeta

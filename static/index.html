@@ -117,6 +117,21 @@
     .pill-pend{ background:rgba(245,158,11,.2); color:#fcd34d; }
     .btn-sm   { padding:5px 11px; font-size:.75rem; border-radius:6px; width:auto; }
 
+    /* ── SELECTOR DE MODELO ── */
+    .modelo-cards { display:flex; flex-direction:column; gap:7px; }
+    .modelo-card { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; border:1px solid var(--borde); background:rgba(255,255,255,.04); cursor:pointer; transition:var(--trans); }
+    .modelo-card:hover { border-color:var(--acento); background:rgba(124,58,237,.08); }
+    .modelo-card.seleccionado { border-color:var(--acento); background:rgba(124,58,237,.14); }
+    .modelo-radio { width:14px; height:14px; border-radius:50%; border:2px solid var(--borde); flex-shrink:0; transition:var(--trans); }
+    .modelo-card.seleccionado .modelo-radio { border-color:var(--acento); background:var(--acento); }
+    .modelo-info { flex:1; }
+    .modelo-nombre { font-size:.85rem; font-weight:600; }
+    .modelo-desc   { font-size:.7rem; color:var(--texto2); margin-top:1px; }
+    .modelo-estado { font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:99px; }
+    .me-ok   { background:rgba(16,185,129,.2);  color:#6ee7b7; border:1px solid #10b981; }
+    .me-pend { background:rgba(245,158,11,.2);  color:#fcd34d; border:1px solid #f59e0b; }
+    .me-activo { background:rgba(124,58,237,.2); color:#a78bfa; border:1px solid var(--acento); }
+
     /* ── FOOTER ── */
     footer { background:var(--panel); border-top:1px solid var(--borde); padding:10px 22px; text-align:center; font-size:.78rem; color:var(--texto2); }
 
@@ -161,7 +176,7 @@
     </div>
     <div class="video-badges">
       <span class="badge b-live">🔴 LIVE</span>
-      <span class="badge b-algo">LBPH</span>
+      <span class="badge b-algo" id="badgeModelo">LBPH</span>
       <span class="badge b-fps" id="badgeFPS">-- FPS</span>
     </div>
   </div>
@@ -271,7 +286,11 @@
 
         <div id="panelCompletado" style="display:none;flex-direction:column;gap:8px">
           <div class="alert exito visible">✅ ¡Registro completado! Ahora entrena el modelo.</div>
-          <button class="btn btn-primary" onclick="lanzarEntrenamiento()">
+          <div style="font-size:.78rem;color:var(--texto2)">Selecciona el modelo:</div>
+          <div class="modelo-cards" id="modeloCardsReg">
+            <!-- generado por JS -->
+          </div>
+          <button class="btn btn-primary" onclick="lanzarEntrenamientoConModelo('registro')">
             🧠 Entrenar Modelo Ahora
           </button>
         </div>
@@ -309,16 +328,28 @@
 
   <div class="p-lateral">
     <div class="card">
-      <div class="p-head" style="border:none;padding:14px 14px 0"><span>Acciones</span><span>⚙️</span></div>
-      <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+      <div class="p-head" style="border:none;padding:14px 14px 0"><span>Entrenamiento</span><span>🧠</span></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+
+        <div style="font-size:.78rem;color:var(--texto2)">Selecciona el modelo a entrenar:</div>
+        <div class="modelo-cards" id="modeloCardsGestion">
+          <!-- generado por JS -->
+        </div>
+
         <button class="btn btn-ghost" onclick="cargarPersonasRegistradas()">🔄 Actualizar lista</button>
-        <button class="btn btn-primary" onclick="lanzarEntrenamiento()">🧠 Re-entrenar Modelo</button>
+        <button class="btn btn-primary" onclick="lanzarEntrenamientoConModelo('gestion')">🧠 Entrenar Modelo</button>
         <div id="alertGestion" class="alert"></div>
+        <div id="panelEntrenamientoGestion" style="display:none">
+          <div class="alert info visible" id="msgEntrenamientoGestion">⏳ Entrenando...</div>
+          <div class="barra-wrap">
+            <div class="barra-fill" style="background:linear-gradient(90deg,var(--acento),var(--acento2));animation:entrenar-anim 2s infinite"></div>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="card" style="flex:1">
-      <div class="p-head" style="border:none;padding:14px 14px 0"><span>Estado del Modelo</span><span>📊</span></div>
+      <div class="p-head" style="border:none;padding:14px 14px 0"><span>Estado de Modelos</span><span>📊</span></div>
       <div class="card-body" id="estadoModelo" style="font-size:.82rem;display:flex;flex-direction:column;gap:6px;color:var(--texto2)">
         Cargando...
       </div>
@@ -346,6 +377,18 @@ let intervalDet      = null;
 let intervalEstado   = null;
 let intervalEntren   = null;
 
+// Datos de los 3 modelos (actualizado desde la API)
+let modelosData = [];
+// Modelo seleccionado en cada contexto
+let modeloSelGestion  = 'lbph';
+let modeloSelRegistro = 'lbph';
+
+const MODELOS_META = {
+  lbph           : { nombre:'LBPH',            desc:'Rápido · Bueno en variaciones de luz' },
+  fisherfaces    : { nombre:'FisherFaces',      desc:'Alta precisión · Requiere ≥ 2 personas' },
+  facerecognition: { nombre:'Face Recognition', desc:'ResNet-34 · 99%+ precisión · ~25 FPS' },
+};
+
 // ═══════════════════════════════════════════
 // TABS
 // ═══════════════════════════════════════════
@@ -364,8 +407,7 @@ function cambiarTab(nombre) {
   document.getElementById('streamImg').src = srcRec;
   document.getElementById('streamReg').src = srcReg;
 
-  if (nombre === 'gestionar') cargarPersonasRegistradas();
-  if (nombre === 'gestionar') cargarEstadoModelo();
+  if (nombre === 'gestionar') { cargarPersonasRegistradas(); cargarEstadoModelo(); cargarModelos(); }
 }
 
 // ═══════════════════════════════════════════
@@ -374,8 +416,10 @@ function cambiarTab(nombre) {
 document.addEventListener('DOMContentLoaded', () => {
   iniciarReloj();
   verificarEstado();
+  cargarModelos();
   intervalDet    = setInterval(actualizarDetecciones, 1000);
   intervalEstado = setInterval(verificarEstado, 5000);
+  setInterval(cargarModelos, 8000); // Refresca estado de modelos cada 8s
 
   // FPS contador
   const img = document.getElementById('streamImg');
@@ -403,9 +447,11 @@ async function verificarEstado() {
     const d = await (await fetch('/api/estado')).json();
     const dot = document.getElementById('dotEstado');
     const txt = document.getElementById('txtEstado');
+    const badge = document.getElementById('badgeModelo');
+    if (badge) badge.textContent = (d.modelo_tipo || 'lbph').toUpperCase();
     if (d.modelo_cargado && d.camara_activa) {
       dot.className = 'dot ok';
-      txt.textContent = `En línea · ${d.personas_modelo.length} persona(s)`;
+      txt.textContent = `En línea · ${d.modelo_tipo?.toUpperCase() || 'LBPH'} · ${d.personas_modelo.length} persona(s)`;
     } else if (!d.modelo_cargado) {
       dot.className = 'dot';
       txt.textContent = 'Sin modelo — Registra y entrena';
@@ -414,6 +460,49 @@ async function verificarEstado() {
       txt.textContent = 'Cámara no disponible';
     }
   } catch { document.getElementById('dotEstado').className = 'dot err'; }
+}
+
+// ═══════════════════════════════════════════
+// CARGA DE ESTADO DE MODELOS
+// ═══════════════════════════════════════════
+async function cargarModelos() {
+  try {
+    const d = await (await fetch('/api/modelos')).json();
+    modelosData = d.modelos;
+    renderModeloCards('modeloCardsGestion',  modeloSelGestion,  'gestion');
+    renderModeloCards('modeloCardsReg',      modeloSelRegistro, 'registro');
+    if (tabActual === 'gestionar') renderEstadoModelos();
+  } catch {}
+}
+
+function renderModeloCards(containerId, seleccionado, contexto) {
+  const cont = document.getElementById(containerId);
+  if (!cont) return;
+  cont.innerHTML = '';
+  (modelosData.length ? modelosData : Object.keys(MODELOS_META).map(t => ({tipo:t, nombre:MODELOS_META[t].nombre, entrenado:false, activo:false}))).forEach(m => {
+    const meta     = MODELOS_META[m.tipo] || {};
+    const esSel    = m.tipo === seleccionado;
+    const estadoCls = m.activo ? 'me-activo' : m.entrenado ? 'me-ok' : 'me-pend';
+    const estadoTxt = m.activo ? '⚡ Activo' : m.entrenado ? '✓ Entrenado' : '· Sin entrenar';
+    const div = document.createElement('div');
+    div.className = 'modelo-card' + (esSel ? ' seleccionado' : '');
+    div.onclick = () => seleccionarModelo(m.tipo, contexto);
+    div.innerHTML = `
+      <div class="modelo-radio"></div>
+      <div class="modelo-info">
+        <div class="modelo-nombre">${meta.nombre || m.nombre}</div>
+        <div class="modelo-desc">${meta.desc || ''}</div>
+      </div>
+      <span class="modelo-estado ${estadoCls}">${estadoTxt}</span>`;
+    cont.appendChild(div);
+  });
+}
+
+function seleccionarModelo(tipo, contexto) {
+  if (contexto === 'gestion')  modeloSelGestion  = tipo;
+  if (contexto === 'registro') modeloSelRegistro = tipo;
+  renderModeloCards('modeloCardsGestion',  modeloSelGestion,  'gestion');
+  renderModeloCards('modeloCardsReg',      modeloSelRegistro, 'registro');
 }
 
 // ═══════════════════════════════════════════
@@ -608,29 +697,44 @@ function _resetearFormulario() {
 // ═══════════════════════════════════════════
 // ENTRENAMIENTO
 // ═══════════════════════════════════════════
-async function lanzarEntrenamiento() {
-  document.getElementById('panelEntrenamiento').style.display = 'block';
-  document.getElementById('panelCompletado').style.display   = 'none';
-  const alertId = tabActual === 'gestionar' ? 'alertGestion' : 'alertEntrenamiento';
+async function lanzarEntrenamientoConModelo(contexto) {
+  const tipo = contexto === 'gestion' ? modeloSelGestion : modeloSelRegistro;
+  const panelEntId = contexto === 'gestion' ? 'panelEntrenamientoGestion' : 'panelEntrenamiento';
+  const alertId    = contexto === 'gestion' ? 'alertGestion' : 'alertEntrenamiento';
+  const msgId      = contexto === 'gestion' ? 'msgEntrenamientoGestion' : 'alertEntrenamiento';
+  const nombre     = (MODELOS_META[tipo] || {}).nombre || tipo.toUpperCase();
+
+  document.getElementById(panelEntId).style.display = 'block';
+  if (contexto === 'registro') {
+    document.getElementById('panelCompletado').style.display = 'none';
+  }
 
   try {
-    const resp = await fetch('/api/entrenar', { method:'POST' });
-    const d    = await resp.json();
+    const resp = await fetch('/api/entrenar', {
+      method : 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body   : JSON.stringify({ modelo: tipo }),
+    });
+    const d = await resp.json();
     if (!resp.ok) {
       mostrarAlerta(alertId, 'error', d.detail || 'Error al entrenar.');
-      document.getElementById('panelEntrenamiento').style.display = 'none';
+      document.getElementById(panelEntId).style.display = 'none';
       return;
     }
+    if (msgId && document.getElementById(msgId))
+      document.getElementById(msgId).textContent = `⏳ Entrenando ${nombre}...`;
+
     // Polling hasta terminar
     intervalEntren = setInterval(async () => {
       const st = await (await fetch('/api/entrenar/estado')).json();
       if (!st.en_progreso) {
         clearInterval(intervalEntren);
-        document.getElementById('panelEntrenamiento').style.display = 'none';
+        document.getElementById(panelEntId).style.display = 'none';
         if (st.completado) {
           mostrarAlerta(alertId, 'exito',
-            '✅ Modelo entrenado. El reconocimiento está activo.');
+            `✅ ${nombre} entrenado. El reconocimiento está activo.`);
           verificarEstado();
+          cargarModelos();
           _resetearFormulario();
           if (tabActual === 'gestionar') cargarPersonasRegistradas();
         } else {
@@ -640,9 +744,12 @@ async function lanzarEntrenamiento() {
     }, 1500);
   } catch {
     mostrarAlerta(alertId, 'error', 'Error de conexión.');
-    document.getElementById('panelEntrenamiento').style.display = 'none';
+    document.getElementById(panelEntId).style.display = 'none';
   }
 }
+
+// Mantener compatibilidad con el botón antiguo del formulario de registro
+function lanzarEntrenamiento() { lanzarEntrenamientoConModelo('registro'); }
 
 // ═══════════════════════════════════════════
 // TAB GESTIONAR PERSONAS
@@ -696,17 +803,53 @@ async function eliminarPersona(nombre) {
 }
 
 async function cargarEstadoModelo() {
+  renderEstadoModelos();
+}
+
+function renderEstadoModelos() {
+  const c = document.getElementById('estadoModelo');
+  if (!c) return;
+  if (!modelosData.length) { c.innerHTML = '<div>Cargando...</div>'; return; }
+
+  let html = '';
+  modelosData.forEach(m => {
+    const meta     = MODELOS_META[m.tipo] || {};
+    const estadoCls = m.activo ? 'me-activo' : m.entrenado ? 'me-ok' : 'me-pend';
+    const estadoTxt = m.activo ? '⚡ Activo' : m.entrenado ? '✓ Listo' : '· Sin entrenar';
+    const btnCambiar = m.entrenado && !m.activo && m.tipo !== 'facerecognition'
+      ? `<button class="btn btn-ghost btn-sm" style="margin-top:4px;width:auto;padding:3px 9px;font-size:.7rem"
+             onclick="activarModelo('${m.tipo}')">Usar este</button>` : '';
+    html += `
+      <div style="background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;margin-bottom:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-weight:600;font-size:.84rem">${meta.nombre || m.nombre}</span>
+          <span class="modelo-estado ${estadoCls}">${estadoTxt}</span>
+        </div>
+        <div style="font-size:.7rem;color:var(--texto2);margin-top:2px">${meta.desc || ''}</div>
+        ${btnCambiar}
+      </div>`;
+  });
+  c.innerHTML = html || '<div>Sin modelos disponibles.</div>';
+}
+
+async function activarModelo(tipo) {
   try {
-    const d = await (await fetch('/api/estado')).json();
-    const c = document.getElementById('estadoModelo');
-    const ok = d.modelo_cargado;
-    c.innerHTML = `
-      <div>Estado: <strong style="color:${ok?'var(--verde)':'var(--amarillo)'}">${ok?'✅ Activo':'⚠️ Sin entrenar'}</strong></div>
-      <div>Personas en modelo: <strong style="color:var(--texto)">${d.personas_modelo.length}</strong></div>
-      ${d.personas_modelo.map(n=>`<div style="padding-left:10px">· ${n}</div>`).join('')}
-      ${!ok?'<div style="color:var(--amarillo);margin-top:6px">Registra personas y entrena el modelo.</div>':''}
-    `;
-  } catch {}
+    const resp = await fetch('/api/modelo-activo', {
+      method : 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body   : JSON.stringify({ tipo }),
+    });
+    const d = await resp.json();
+    if (resp.ok) {
+      mostrarAlerta('alertGestion', 'exito', `✅ Modelo activo: ${d.nombre}`);
+      verificarEstado();
+      cargarModelos();
+    } else {
+      mostrarAlerta('alertGestion', 'error', d.detail || 'Error al cambiar modelo.');
+    }
+  } catch {
+    mostrarAlerta('alertGestion', 'error', 'Error de conexión.');
+  }
 }
 
 // ═══════════════════════════════════════════

@@ -1,0 +1,29 @@
+{
+  "modelo": "lbph",
+  "fecha_validacion": "2026-06-06T19:26:53.013666",
+  "accuracy_total": 100.0,
+  "correctas": 12,
+  "total_test": 12,
+  "tiempo_entrenamiento_s": 0.01,
+  "tiempo_prediccion_ms": 0.6,
+  "por_persona": {
+    "Noe": {
+      "fotos_test": 12,
+      "correctas": 12,
+      "accuracy": 100.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confianza_promedio": 45.4,
+      "tiempo_prediccion_ms": 0.6
+    }
+  },
+  "matriz_confusion": [
+    [
+      12
+    ]
+  ],
+  "nombres": [
+    "Noe"
+  ]
+}

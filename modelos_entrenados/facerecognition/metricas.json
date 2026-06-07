@@ -1,0 +1,17 @@
+{
+  "modelo": "facerecognition",
+  "fecha_entrenamiento": "2026-06-06T20:12:34.495619",
+  "tiempo_total": 0.9,
+  "total_imagenes": 120,
+  "personas": [
+    "Nena",
+    "Noe"
+  ],
+  "parametros": {
+    "model": "hog",
+    "threshold": 0.6,
+    "embedding": "128-D ResNet-34"
+  },
+  "fps_estimado": 28,
+  "precision_estimada": "99%+"
+}

@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-06-06T19:27:01.211091",
+  "modelos": {
+    "LBPH": {
+      "accuracy": 100.0,
+      "fps": 45,
+      "t_entrena": 0.01,
+      "t_pred": 0.6,
+      "personas": [
+        "Noe"
+      ],
+      "correctas": 12,
+      "total": 12,
+      "fecha": "2026-06-06T19:26:53.013666"
+    }
+  }
+}
